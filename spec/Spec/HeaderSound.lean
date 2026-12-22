@@ -1,4 +1,5 @@
 import Spec.ChunkLineSound
+import Spec.Grammar
 
 /-!
 # What the header-line parser consumes
@@ -32,14 +33,6 @@ theorem sound_fieldLine (lim : TrailerLimits) :
   subst h4 h2 h1
   refine ⟨w3, w5, by simp [Chunked.COLON, COLON], hn, h3, hv, ?_⟩
   simpa using h5
-
-/-- What one call of the header-line parser consumed: the `CRLF` ending the header section
-(`none`), or `name ":" w₁ value w₂ CRLF` (`some (name, value)`). -/
-def HeaderLineConsumed (w : List UInt8) : Option (List UInt8 × List UInt8) → Prop
-  | none => w = Chunked.CRLF
-  | some (name, value) => ∃ w₁ w₂, w = name ++ [Chunked.COLON] ++ w₁ ++ value ++ w₂ ++ Chunked.CRLF ∧
-      Chunked.Token name ∧ Chunked.OWS w₁ ∧ (∀ b ∈ value, isFieldContent b = true) ∧
-      Chunked.OWS w₂
 
 theorem sound_singleHeader (lim : TrailerLimits) :
     Sound (singleHeader lim) HeaderLineConsumed := by

@@ -234,7 +234,7 @@ theorem emptyLines_unique {e e' r r' : List UInt8} {x x' : UInt8} (he : EmptyLin
       obtain ⟨rfl, rfl, rfl⟩ := ih hl' h2
       exact ⟨rfl, rfl, rfl⟩
 
-theorem vchar_not : ∀ b, Std.Http.Protocol.H1.Verified.isVChar b = true → b ≠ CR ∧ b ≠ SP :=
+theorem vchar_not : ∀ b, isVChar b = true → b ≠ CR ∧ b ≠ SP :=
   HttpSpec.Framing.forall_byte (by decide +kernel)
 
 theorem digit_not : ∀ b, isDigit b = true → b ≠ CR := HttpSpec.Framing.forall_byte (by decide +kernel)
@@ -244,7 +244,7 @@ def core (m t : List UInt8) (major minor : UInt8) : List UInt8 :=
   m ++ [SP] ++ t ++ [SP] ++ ascii "HTTP/" ++ [major] ++ ascii "." ++ [minor]
 
 theorem core_noCR {m t : List UInt8} {major minor : UInt8} (hm : Token m)
-    (ht : ∀ b ∈ t, Std.Http.Protocol.H1.Verified.isVChar b = true) (h1 : isDigit major = true) (h2 : isDigit minor = true) :
+    (ht : ∀ b ∈ t, isVChar b = true) (h1 : isDigit major = true) (h2 : isDigit minor = true) :
     ∀ b ∈ core m t major minor, b ≠ CR := by
   intro b hb
   have hh : ascii "HTTP/" = [72, 84, 84, 80, 47] := by decide
@@ -262,7 +262,7 @@ theorem core_noCR {m t : List UInt8} {major minor : UInt8} (hm : Token m)
   · subst hb; exact digit_not _ h2
 
 theorem core_unique {m t m' t' : List UInt8} {a b a' b' : UInt8} (hm : Token m) (hm' : Token m')
-    (ht : ∀ x ∈ t, Std.Http.Protocol.H1.Verified.isVChar x = true) (ht' : ∀ x ∈ t', Std.Http.Protocol.H1.Verified.isVChar x = true)
+    (ht : ∀ x ∈ t, isVChar x = true) (ht' : ∀ x ∈ t', isVChar x = true)
     (h : core m t a b = core m' t' a' b') : m = m' ∧ t = t' ∧ a = a' ∧ b = b' := by
   have e : m ++ SP :: (t ++ SP :: (ascii "HTTP/" ++ [a] ++ ascii "." ++ [b])) =
       m' ++ SP :: (t' ++ SP :: (ascii "HTTP/" ++ [a'] ++ ascii "." ++ [b'])) := by
@@ -468,7 +468,7 @@ theorem headerLine_split {x : List UInt8} {n v : List UInt8} (h : HeaderLineCons
   · obtain ⟨y, r, rfl, hy⟩ := token_head hn
     exact ⟨y, r ++ [COLON] ++ w₁ ++ v ++ w₂, by simp, hy⟩
 where
-  fieldContent_noCR : ∀ b, Std.Http.Protocol.H1.Verified.isFieldContent b = true → b ≠ CR :=
+  fieldContent_noCR : ∀ b, isFieldContent b = true → b ≠ CR :=
     HttpSpec.Framing.forall_byte (by decide +kernel)
 
 theorem trailers_unique : ∀ {items items' : List (List UInt8)} {u u' : List UInt8},

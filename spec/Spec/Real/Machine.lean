@@ -1,4 +1,6 @@
 import Spec.Message
+import Spec.RequestLineSound
+import Spec.BodySound
 import Spec.Real.Head
 import Spec.MultiMap
 

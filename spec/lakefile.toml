@@ -9,6 +9,12 @@ path = "../fix"
 [[lean_lib]]
 name = "Spec"
 
+# The grammar alone (RFC 9112 request messages, and that a stream divides into them one way only):
+# it imports nothing of `HttpFix`, so it can be used beside Lean's own `Std.Http`.
+[[lean_lib]]
+name = "Grammar"
+roots = ["Spec.Chunked", "Spec.Framing", "Spec.FramingFacts", "Spec.Grammar", "Spec.Message", "Spec.Unique"]
+
 # Built as separate modules: `Original` imports Lean's `Std.Http`, `Fixed` imports the patched
 # copy, and the two cannot share one environment (they define the same names).
 [[lean_lib]]

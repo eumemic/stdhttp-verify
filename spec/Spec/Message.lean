@@ -1,6 +1,4 @@
-import Spec.Framing
-import Spec.RequestLineSound
-import Spec.BodySound
+import Spec.Grammar
 
 /-!
 # Request messages (RFC 9112 §2.1, §5, §6, §7.1)

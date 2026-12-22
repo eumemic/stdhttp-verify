@@ -2,6 +2,11 @@
 
 Build: `lake build` (toolchain `nightly-2026-10-20`; depends on the patched copy in `../fix`).
 
+The RFC 9112 grammar alone — `Spec/Chunked.lean`, `Spec/Framing.lean`, `Spec/FramingFacts.lean`,
+`Spec/Grammar.lean`, `Spec/Message.lean`, `Spec/Unique.lean` — is the library `Grammar`
+(`lake build Grammar`). It imports nothing from `../fix`, so another project can `require` this
+package and import the grammar beside Lean's own `Std.Http`.
+
 ## What is proven
 
 | File | Result | Trusts |
@@ -24,6 +29,7 @@ Build: `lake build` (toolchain `nightly-2026-10-20`; depends on the patched copy
 | `Spec/Real/Head.lean` | `recorded_header`: when `Std.Http` records a parsed header line, the stored name is the field name in lowercase and the stored value is the field value without the surrounding whitespace (UTF-8 decoding of the ASCII bytes included). | kernel only |
 | `Spec/MultiMap.lean` | `vals_ofList`: the header store (`IndexMultiMap`), built by inserting fields in order, returns for each name exactly the values inserted under it, in order. | kernel only |
 | `Spec/BodySound.lean` | The body parsers consume exactly their grammar: `parseChunkSize` a chunk-size line; `parseFixedSizeData` and `parseChunkSizedData` the data bytes they return (and the `CRLF` after complete chunk data); `parseLastChunkBody` a trailer section and the final `CRLF`. | kernel only |
+| `Spec/Grammar.lean` | The words of the grammar that `Spec/Message.lean` uses from the request-line and header-line proofs: `EmptyLines`, `RequestLineBytes`, `HeaderLineConsumed`, and the byte class `Chunked.isFieldContent` (the same function as the patched copy's `isFieldContent`). Defined here so the grammar does not import `../fix`. | kernel only |
 | `Spec/Message.lean` | Request messages as relations on bytes (RFC 9112 §2.1, §3, §5, §6, §7.1): `HeadBytes` (empty lines, request line, field lines, `CRLF`), `ChunkedBody` (chunks, last chunk, trailer section), `BodyOf` (a body delimited as `Framing.Assigns` says), `RequestBytes w h d` (one request with head `h` and decoded body `d`), `Requests w n` (`n` requests in a row). Where RFC 9112 lets a recipient choose, the grammar takes the strict option: lines end in `CRLF` only, field values have no `obs-fold`, and Content-Length is one field line with one value. Two choices follow `Std.Http`, documented where they are made: chunk-size lines use the grammar of `Spec/Chunked.lean`, and the request-target is any non-empty run of `VCHAR`. | kernel only |
 | `Spec/MessageExamples.lean` | Two requests that satisfy `RequestBytes`: `GET / HTTP/1.1` with `Host: a` and no body, and `POST / HTTP/1.1` with `Transfer-Encoding: chunked` and a body that decodes to `abc`. | kernel only |
 | `Spec/Real/Machine.lean` | `reads_requests`: start from a fresh `Machine .receiving` (as the server does) and apply any sequence of the operations the server performs (`Server/Connection.lean`): feeding bytes split in any way, stepping, pulling body chunks, sending a response and its data, answering `Expect: 100-continue`, closing with an error, ending the input. The bytes the reader has consumed are `reader.messageCount` complete request messages followed by the part of the next one that its state describes, and the head it recorded is that message's: the method its token names, the request-target the URI parser makes of its target bytes, its header fields in order, and its version. `nothing_after_rejection`: once the reader has failed (rejected its input) or closed, it stays failed or closed under every further operation and accepts no more bytes. | kernel only |
