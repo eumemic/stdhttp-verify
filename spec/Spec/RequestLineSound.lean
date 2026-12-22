@@ -1,4 +1,5 @@
 import Spec.ChunkLineSound
+import Spec.Grammar
 import HttpFix.Protocol.H1.RequestLine
 
 /-!
@@ -24,19 +25,6 @@ open Std.Internal.Parsec Std.Internal.Parsec.ByteArray
 open Std.Http.Protocol.H1.Verified
 
 namespace HttpSpec.Strict
-
-/-- `*CRLF`: the empty lines a server ignores before a request line (RFC 9112 §2.2). -/
-inductive EmptyLines : List UInt8 → Prop
-  | nil : EmptyLines []
-  | cons {l} : EmptyLines l → EmptyLines (Chunked.CRLF ++ l)
-
-/-- The bytes of a request line preceded by empty lines: method `m`, target `t`, version digits
-`major` and `minor`. -/
-def RequestLineBytes (w m t : List UInt8) (major minor : UInt8) : Prop :=
-  ∃ e, EmptyLines e ∧ Chunked.Token m ∧ t ≠ [] ∧ (∀ b ∈ t, isVChar b = true) ∧
-    Chunked.isDigit major = true ∧ Chunked.isDigit minor = true ∧
-    w = e ++ m ++ [Chunked.SP] ++ t ++ [Chunked.SP] ++ Chunked.ascii "HTTP/" ++ [major] ++
-      Chunked.ascii "." ++ [minor] ++ Chunked.CRLF
 
 theorem sound_skipEmptyLines (max : Nat) :
     ∀ fuel count, Sound (skipEmptyLines max fuel count) (fun w _ => EmptyLines w)
